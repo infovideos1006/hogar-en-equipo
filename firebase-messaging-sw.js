@@ -3,7 +3,7 @@ importScripts('./firebase-config.js');
 importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js');
 
-const CACHE = 'hogar-v1';
+const CACHE = 'hogar-v2';
 const SHELL = ['./', './index.html', './app.js', './logica.js', './firebase-config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

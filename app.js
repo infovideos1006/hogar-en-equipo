@@ -64,7 +64,14 @@ async function boot() {
     if (!u) { S.phase = 'welcome'; return render(); }
     await cargarPerfil();
   });
-  try { if (await isSupported()) onMessage(getMessaging(fb), p => { const n = p.notification || p.data || {}; toast([n.title, n.body].filter(Boolean).join(': ')); }); } catch (e) { }
+  // Con la app abierta en pantalla, el navegador no muestra el aviso solo: lo mostramos nosotros.
+  try {
+    if (await isSupported()) onMessage(getMessaging(fb), p => {
+      const n = p.notification || p.data || {};
+      toast([n.title, n.body].filter(Boolean).join(': '));
+      try { if (S.reg && permiso() === 'granted') S.reg.showNotification(n.title || 'Hogar en equipo', { body: n.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: n.title || 'hogar', renotify: true }); } catch (e) { }
+    });
+  } catch (e) { }
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (S.phase === 'app') render(); });
 addEventListener('appinstalled', () => { S.installEvt = null; toast('¡App instalada!'); });
