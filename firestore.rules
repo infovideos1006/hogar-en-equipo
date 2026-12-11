@@ -1,0 +1,38 @@
+rules_version = '2';
+// Reglas de seguridad: solo los integrantes de un hogar pueden ver y cambiar sus datos.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function myUser() { return /databases/$(db)/documents/users/$(request.auth.uid); }
+    function inHome(hid) { return signedIn() && exists(myUser()) && get(myUser()).data.hid == hid; }
+    function ownerOf(hid) { return signedIn() && get(/databases/$(db)/documents/households/$(hid)).data.owner == request.auth.uid; }
+
+    // Cada celular guarda a qué hogar pertenece. Para unirse hace falta un código válido.
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['hid', 'code'])
+        && get(/databases/$(db)/documents/codes/$(request.resource.data.code)).data.hid == request.resource.data.hid;
+    }
+
+    // Códigos para unirse: se pueden consultar uno por uno, nunca listar.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['hid'])
+        && (ownerOf(request.resource.data.hid) || inHome(request.resource.data.hid));
+      allow update: if false;
+      allow delete: if inHome(resource.data.hid);
+    }
+
+    match /households/{hid} {
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow read, update: if inHome(hid);
+      allow delete: if inHome(hid) && resource.data.owner == request.auth.uid;
+
+      match /{coleccion}/{docId} {
+        allow read, write: if inHome(hid) && coleccion in ['members', 'tasks', 'devices'];
+      }
+    }
+  }
+}

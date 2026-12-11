@@ -1,0 +1,15 @@
+{
+  "name": "hogar-en-equipo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "App familiar de tareas del hogar con recordatorios",
+  "scripts": {
+    "recordatorios": "node scripts/recordatorios.mjs",
+    "test": "node --test scripts/recordatorios.test.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.1"
+  },
+  "engines": { "node": ">=20" }
+}
