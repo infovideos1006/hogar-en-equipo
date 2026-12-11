@@ -2,7 +2,7 @@ name: Recordatorios
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # cada 10 minutos (GitHub puede retrasarlo unos minutos)
+    - cron: '4-59/10 * * * *'   # cada 10 minutos (GitHub puede retrasarlo unos minutos)
   workflow_dispatch: {}       # botón "Run workflow" para probar a mano
 
 concurrency:
